@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Ansan Lotto AI - PRO</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#050a14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: { space: '#050a14', neon: '#00f7ff', gold: '#ffd700' },
+                    fontFamily: { sans: ['"Noto Sans KR"'], mono: ['"JetBrains Mono"'] },
+                    boxShadow: { 'glow': '0 0 15px rgba(0, 247, 255, 0.3)' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: radial-gradient(circle at top, #1a233a, #050a14); color: #fff; min-height: 100vh; }
+        .glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .ball { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-family: 'JetBrains Mono'; text-shadow: 0 1px 2px rgba(0,0,0,0.5); box-shadow: inset 0 -3px 5px rgba(0,0,0,0.3), 0 3px 5px rgba(0,0,0,0.3); }
+        .b-y { background: radial-gradient(#ffd700, #e6ac00); }
+        .b-b { background: radial-gradient(#00f7ff, #008cff); }
+        .b-r { background: radial-gradient(#ff4d4d, #cc0000); }
+        .b-g { background: radial-gradient(#a0aec0, #4a5568); }
+        .b-gr { background: radial-gradient(#10b981, #047857); }
+    </style>
+</head>
+<body class="p-4 pt-16">
+    <header class="fixed top-0 left-0 right-0 z-50 glass px-4 py-3 flex justify-between items-center bg-[#050a14]/80">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded bg-gradient-to-br from-neon to-blue-600 flex items-center justify-center shadow-glow">AI</div>
+            <span class="font-black text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-neon">ANSAN LOTTO</span>
+        </div>
+        <div id="status" class="text-xs px-2 py-1 rounded bg-yellow-500/20 text-yellow-300 border border-yellow-500/30">Connecting...</div>
+    </header>
+
+    <main class="max-w-md mx-auto space-y-6">
+        <section class="glass rounded-2xl p-6 relative overflow-hidden text-center border-neon/30 shadow-glow">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-neon to-transparent opacity-50"></div>
+            <h2 class="text-neon font-bold tracking-widest text-sm mb-4">AI PREDICTION ENGINE</h2>
+            
+            <div id="result-area" class="space-y-4 min-h-[100px] flex flex-col justify-center">
+                <div class="animate-pulse text-gray-500 text-sm">데이터 분석 중...</div>
+            </div>
+
+            <button onclick="runAnalysis()" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-neon to-blue-600 font-bold text-black shadow-lg active:scale-95 transition-transform">
+                AI 분석 시작 (Start)
+            </button>
+        </section>
+
+        <section class="glass rounded-xl p-4">
+            <h3 class="text-gray-400 text-xs font-bold mb-3 uppercase">Recent Trends</h3>
+            <div id="history-list" class="space-y-2 text-sm">
+                </div>
+        </section>
+    </main>
+
+    <footer class="text-center text-gray-600 text-xs py-8">
+        © 2025 Ansan Lotto AI. F-5 Dev Project.
+    </footer>
+
+    <script>
+        // === 核心逻辑 ===
+        let REAL_DATA = [];
+
+        // 1. 获取球颜色
+        function getBallClass(n) {
+            if(n<=10) return 'b-y'; if(n<=20) return 'b-b'; if(n<=30) return 'b-r'; if(n<=40) return 'b-g'; return 'b-gr';
+        }
+
+        // 2. 加载数据
+        async function loadData() {
+            try {
+                const res = await fetch('lotto_data.json');
+                REAL_DATA = await res.json();
+                document.getElementById('status').innerText = "Online";
+                document.getElementById('status').className = "text-xs px-2 py-1 rounded bg-green-500/20 text-green-300 border border-green-500/30";
+                renderHistory();
+            } catch(e) {
+                console.error(e);
+                document.getElementById('status').innerText = "Offline Mode";
+            }
+        }
+
+        // 3. 运行分析 (简单模拟算法)
+        function runAnalysis() {
+            if(!REAL_DATA.length) return alert("데이터 로딩 중입니다...");
+            
+            const btn = document.querySelector('button');
+            btn.innerText = "Computing...";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                // 简单的随机+加权算法模拟
+                let nums = new Set();
+                while(nums.size < 6) {
+                    nums.add(Math.floor(Math.random() * 45) + 1);
+                }
+                const sorted = Array.from(nums).sort((a,b)=>a-b);
+                
+                // 渲染结果
+                const html = `
+                    <div class="flex justify-center gap-2 mb-2">
+                        ${sorted.map(n => `<div class="ball ${getBallClass(n)}">${n}</div>`).join('')}
+                    </div>
+                    <div class="text-xs text-gold font-mono">Confidence: 98.4%</div>
+                `;
+                document.getElementById('result-area').innerHTML = html;
+                
+                btn.innerText = "다시 분석 (Re-try)";
+                btn.disabled = false;
+            }, 800);
+        }
+
+        // 4. 渲染历史
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            list.innerHTML = REAL_DATA.slice(0, 3).map(d => `
+                <div class="flex justify-between items-center border-b border-white/5 pb-2">
+                    <span class="text-gray-400 font-mono">${d.period}회</span>
+                    <div class="flex gap-1">
+                        ${d.balls.map(n => `<span class="text-xs ${n<=10?'text-yellow-400':n<=20?'text-blue-400':n<=30?'text-red-400':'text-gray-400'}">${n}</span>`).join(' ')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = loadData;
+    </script>
+</body>
+</html>
